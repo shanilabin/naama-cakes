@@ -1,0 +1,113 @@
+// Prisma schema — נעמה יוניק
+// מקומי: SQLite (קובץ אחד, בלי התקנות). לפרודקשן: מחליפים provider ל-"postgresql".
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ===== קטגוריות גלריה =====
+model Category {
+  id     Int     @id @default(autoincrement())
+  slug   String  @unique          // "birthday", "wedding"...
+  name   String                   // "יומולדת"
+  emoji  String  @default("🎂")
+  sort   Int     @default(0)
+  photos Photo[]
+}
+
+// ===== תמונות בגלריה (מועלות מהמחשב) =====
+model Photo {
+  id         Int       @id @default(autoincrement())
+  url        String                        // /uploads/xxx.jpg
+  title      String    @default("")
+  size       String    @default("")        // big | wide | tall | ""
+  sort       Int       @default(0)
+  categoryId Int?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt  DateTime  @default(now())
+}
+
+// ===== מחירון עוגות =====
+model Price {
+  id    Int    @id @default(autoincrement())
+  emoji String @default("🎂")
+  name  String
+  descr String @default("")
+  price String                    // כטקסט חופשי כדי לאפשר "180 ומעלה"
+  unit  String @default("₪")
+  badge String @default("")
+  sort  Int    @default(0)
+}
+
+// ===== סדנאות (לכל אחת עמוד ייעודי) =====
+model Workshop {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique       // "bat-mitzvah"
+  name      String                  // "סדנת בת מצווה"
+  icon      String   @default("🎂")
+  cover     String   @default("")   // תמונת ראשה לעמוד הסדנה
+  lessons   String   @default("")   // "מפגש בודד" / "6 מפגשים"
+  level     String   @default("")   // "למתחילות"
+  price     String   @default("")   // "250 ₪"
+  short     String   @default("")   // תיאור קצר לקובייה בעמוד הראשי
+  intro     String   @default("")   // פסקת פתיחה בעמוד הסדנה
+  learn     String   @default("[]") // JSON array: מה לומדים
+  includes  String   @default("[]") // JSON array: מה מקבלים (התבנית במתנה...)
+  gallery   String   @default("[]") // JSON array של url תמונות לדוגמה
+  published Boolean  @default(true)
+  sort      Int      @default(0)
+  createdAt DateTime @default(now())
+  banners   Banner[]
+}
+
+// ===== פרסומות (באנרים רוחב-מלא, מקושרים לסדנה) =====
+model Banner {
+  id         Int       @id @default(autoincrement())
+  image      String    @default("")            // תמונת הפרסומת (רוחב מלא)
+  title      String    @default("")            // כותרת אופציונלית על התמונה
+  buttonText String    @default("לפרטים")       // טקסט הכפתור
+  workshopId Int?                                // הסדנה שאליה הפרסומת מקשרת
+  workshop   Workshop? @relation(fields: [workshopId], references: [id], onDelete: SetNull)
+  active     Boolean   @default(true)
+  sort       Int       @default(0)
+  createdAt  DateTime  @default(now())
+}
+
+// ===== טיפים (עם לייקים) =====
+model Tip {
+  id    Int    @id @default(autoincrement())
+  title String
+  body  String
+  likes Int    @default(0)
+  sort  Int    @default(0)
+}
+
+// ===== לידים (שאלות/פניות מהאתר) =====
+model Lead {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String   @default("")
+  email     String   @default("")
+  message   String   @default("")
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// ===== רשימת תפוצה =====
+model Subscriber {
+  id        Int      @id @default(autoincrement())
+  name      String   @default("")
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+// ===== הגדרות כלליות (שם עסק, טלפון, טקסט hero...) =====
+model Setting {
+  key   String @id
+  value String @default("")
+}
