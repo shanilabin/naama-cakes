@@ -2,12 +2,14 @@
 // מקומי: SQLite (קובץ אחד, בלי התקנות). לפרודקשן: מחליפים provider ל-"postgresql".
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // ===== קטגוריות גלריה =====

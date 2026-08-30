@@ -34,10 +34,19 @@ export async function POST(req) {
   }
 
   const fname = `${Date.now()}-${Math.round(Math.random() * 1e6)}.${ext}`;
-  const dir = path.join(process.cwd(), "uploads"); // מחוץ ל-public
-  await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, fname), buf);
-  const url = `/api/media/${fname}`;
+  let url;
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    // פרודקשן: אחסון בענן (Vercel Blob)
+    const { put } = await import("@vercel/blob");
+    const blob = await put(fname, buf, { access: "public", contentType: type });
+    url = blob.url;
+  } else {
+    // מקומי: נשמר לתיקיית uploads ומוגש דרך /api/media
+    const dir = path.join(process.cwd(), "uploads");
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, fname), buf);
+    url = `/api/media/${fname}`;
+  }
 
   if (kind === "bare") {
     return Response.json({ url }); // לוגו / שער / גלריית סדנה

@@ -20,7 +20,11 @@ export async function DELETE(req, { params }) {
   if (deny) return deny;
   const { id } = await params;
   const photo = await prisma.photo.findUnique({ where: { id: Number(id) } });
-  if (photo?.url?.startsWith("/api/media/")) {
+  if (photo?.url?.startsWith("http")) {
+    // ענן (Vercel Blob)
+    const { del } = await import("@vercel/blob");
+    del(photo.url).catch(() => {});
+  } else if (photo?.url?.startsWith("/api/media/")) {
     unlink(path.join(process.cwd(), "uploads", path.basename(photo.url))).catch(() => {});
   } else if (photo?.url?.startsWith("/uploads/")) {
     unlink(path.join(process.cwd(), "public", photo.url)).catch(() => {});
