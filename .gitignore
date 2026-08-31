@@ -46,3 +46,8 @@ dev.db-journal
 !/public/uploads/.gitignore
 
 /uploads
+
+vercel-env.txt
+paste-token-here.txt
+_migrate.js
+_inspect.js

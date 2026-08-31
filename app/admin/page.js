@@ -9,9 +9,33 @@ const api = {
   del: (u) => fetch(u, { method: "DELETE" }).then((r) => r.json()),
 };
 
+// דחיסה/הקטנה של תמונה בדפדפן לפני העלאה — פותר מגבלת גודל בשרת + מאיץ טעינה.
+// שומר על הפורמט (PNG נשאר PNG עם שקיפות), ומדלג על SVG/GIF.
+async function resizeImage(file, maxDim = 1920, quality = 0.85) {
+  try {
+    if (!file.type?.startsWith("image/") || file.type === "image/svg+xml" || file.type === "image/gif") return file;
+    const bitmap = await createImageBitmap(file);
+    const { width, height } = bitmap;
+    if (Math.max(width, height) <= maxDim && file.size < 2_500_000) { bitmap.close?.(); return file; }
+    const scale = Math.min(1, maxDim / Math.max(width, height));
+    const w = Math.round(width * scale), h = Math.round(height * scale);
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, w, h);
+    bitmap.close?.();
+    const outType = file.type === "image/png" ? "image/png" : "image/jpeg";
+    const blob = await new Promise((res) => canvas.toBlob(res, outType, quality));
+    if (!blob || blob.size >= file.size) return file; // אם לא הרווחנו — משאירים מקורי
+    return new File([blob], file.name, { type: outType });
+  } catch {
+    return file;
+  }
+}
+
 // העלאת קובץ כ-body בינארי גולמי (לא multipart — שמפיל את Next 16).
 // opts: { kind, categoryId, size }
 async function uploadFile(file, opts = {}) {
+  file = await resizeImage(file);
   const qs = new URLSearchParams();
   if (opts.kind) qs.set("kind", opts.kind);
   if (opts.categoryId) qs.set("categoryId", opts.categoryId);
@@ -197,14 +221,32 @@ function GalleryAdmin() {
     loadPhotos();
   }
 
+  // הזזת קטגוריה מעלה/מטה + שמירת הסדר (משפיע על הסדר באתר)
+  async function moveCat(index, dir) {
+    const arr = [...cats];
+    const j = index + dir;
+    if (j < 0 || j >= arr.length) return;
+    [arr[index], arr[j]] = [arr[j], arr[index]];
+    setCats(arr);
+    await Promise.all(
+      arr.map((c, i) => (c.sort !== i ? api.put(`/api/admin/categories/${c.id}`, { sort: i }) : null)).filter(Boolean)
+    );
+    loadCats();
+  }
+
   return (
     <>
       <h1>🖼️ ניהול גלריה</h1>
 
       <div className="panel">
-        <h3 style={{ color: "var(--pink-700)", marginBottom: 10 }}>קטגוריות</h3>
-        {cats.map((c) => (
+        <h3 style={{ color: "var(--pink-700)", marginBottom: 4 }}>קטגוריות</h3>
+        <p style={{ opacity: 0.65, fontSize: ".85rem", marginBottom: 10 }}>הסדר כאן קובע את סדר הקטגוריות באתר — הזיזי עם ⬆️ / ⬇️.</p>
+        {cats.map((c, i) => (
           <div className="a-row" key={c.id}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <button className="a-btn ghost" style={{ padding: "1px 8px", lineHeight: 1.2 }} disabled={i === 0} onClick={() => moveCat(i, -1)} title="למעלה">⬆️</button>
+              <button className="a-btn ghost" style={{ padding: "1px 8px", lineHeight: 1.2 }} disabled={i === cats.length - 1} onClick={() => moveCat(i, 1)} title="למטה">⬇️</button>
+            </div>
             <input className="a-input" style={{ width: 60 }} defaultValue={c.emoji} onBlur={(e) => api.put(`/api/admin/categories/${c.id}`, { emoji: e.target.value })} />
             <input className="a-input" defaultValue={c.name} onBlur={(e) => api.put(`/api/admin/categories/${c.id}`, { name: e.target.value })} />
             <span className="tag-pill">{c._count?.photos ?? 0} תמונות</span>
