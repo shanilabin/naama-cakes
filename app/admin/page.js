@@ -303,10 +303,9 @@ function Uploader({ cats, onDone }) {
           {cats.map((c) => <option key={c.id} value={c.id}>{c.emoji} {c.name}</option>)}
         </select>
         <select className="a-input" value={size} onChange={(e) => setSize(e.target.value)} title="גודל בפסיפס">
-          <option value="">גודל רגיל</option>
-          <option value="big">גדול</option>
-          <option value="wide">רחב</option>
-          <option value="tall">גבוה</option>
+          <option value="">אוטומטי (קולאז')</option>
+          <option value="big">גדול / בולט</option>
+          <option value="small">קטן</option>
         </select>
       </div>
       <div className="upload-zone" onClick={() => fileRef.current?.click()}>
@@ -338,10 +337,9 @@ function PhotoTile({ p, index, total, cats, onChange, onMove }) {
           onChange={async (e) => { await api.put(`/api/admin/photos/${p.id}`, { size: e.target.value }); onChange(); }}
           title="גודל בפסיפס"
         >
-          <option value="">גודל רגיל</option>
-          <option value="big">גדול</option>
-          <option value="wide">רחב</option>
-          <option value="tall">גבוה</option>
+          <option value="">אוטומטי (קולאז')</option>
+          <option value="big">גדול / בולט</option>
+          <option value="small">קטן</option>
         </select>
         <div className="move-row">
           <button disabled={index === 0} onClick={() => onMove(index, -1)}>◀ קדימה</button>

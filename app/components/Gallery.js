@@ -10,6 +10,11 @@ export default function Gallery({ categories, photos }) {
   const cats = [{ slug: "all", name: "הכל" }, ...categories];
   const current = idx !== null ? filtered[idx] : null;
 
+  // תבנית קולאז' אוטומטית — מתחברת מושלם ל-4 עמודות (בלוק 4x3 חוזר, בלי חורים).
+  // תמונה שסומנה "גדול"/"קטן" בניהול מכבדת את הבחירה; השאר מקבלות גודל מהתבנית.
+  const PATTERN = ["big", "tall", "tall", "wide", "small", "small"];
+  const sizeFor = (p, i) => (["big", "small"].includes(p.size) ? p.size : PATTERN[i % PATTERN.length]);
+
   const go = (d) => setIdx((i) => (i === null ? i : (i + d + filtered.length) % filtered.length));
   const close = () => setIdx(null);
 
@@ -48,7 +53,7 @@ export default function Gallery({ categories, photos }) {
           </div>
         )}
         {filtered.map((p, i) => (
-          <div key={p.id} className={"card-img " + (p.size || "")} onClick={() => setIdx(i)}>
+          <div key={p.id} className={"card-img " + sizeFor(p, i)} onClick={() => setIdx(i)}>
             <span className="tag-c">{p.categoryName}</span>
             {p.url ? (
               <Image
