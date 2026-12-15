@@ -317,23 +317,11 @@ textarea.a-input{width:100%;min-height:70px}
 .photo-item .x{position:absolute;top:6px;inset-inline-end:6px;background:rgba(0,0,0,.5);color:#fff;
   width:26px;height:26px;border-radius:50%;border:none;cursor:pointer;font-size:.9rem}
 
-/* ===== ✨ קסם בעבודת יד — אלמנטים מה-DNA של הלוגו ===== */
-:root{
-  --sparkle:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='220'%20height='220'%3E%3Cg%20fill='%23c6a15c'%20opacity='.42'%3E%3Cpath%20transform='translate(44,34)'%20d='M0,-11L2.7,-2.7L11,0L2.7,2.7L0,11L-2.7,2.7L-11,0L-2.7,-2.7Z'/%3E%3Cpath%20transform='translate(165,60)%20scale(.6)'%20d='M0,-11L2.7,-2.7L11,0L2.7,2.7L0,11L-2.7,2.7L-11,0L-2.7,-2.7Z'/%3E%3Cpath%20transform='translate(120,150)%20scale(.85)'%20d='M0,-11L2.7,-2.7L11,0L2.7,2.7L0,11L-2.7,2.7L-11,0L-2.7,-2.7Z'/%3E%3Cpath%20transform='translate(32,178)%20scale(.5)'%20d='M0,-11L2.7,-2.7L11,0L2.7,2.7L0,11L-2.7,2.7L-11,0L-2.7,-2.7Z'/%3E%3Cpath%20transform='translate(192,165)%20scale(.45)'%20d='M0,-11L2.7,-2.7L11,0L2.7,2.7L0,11L-2.7,2.7L-11,0L-2.7,-2.7Z'/%3E%3C/g%3E%3C/svg%3E");
-}
-/* נצנוצי זהב עדינים ברקע (כמו הכוכבים בלוגו) */
-.hero{background:
-  radial-gradient(130% 100% at 50% -20%,var(--pink-50) 0%,var(--cream) 62%),
-  var(--sparkle);
-  background-repeat:no-repeat,repeat}
-.block.alt{background-color:var(--pink-50);background-image:var(--sparkle)}
-/* הילת זהב רכה סביב הלוגו (מסגרת של אור) */
-.hero-logo-img{filter:drop-shadow(0 0 34px rgba(198,161,92,.3)) drop-shadow(0 16px 30px rgba(79,52,47,.14))}
-/* סלסול זהב מתחת לסלוגן */
-.hero .tag::after{content:"⋆ ✦ ⋆";display:block;margin:20px auto 2px;color:var(--gold);
-  font-size:.9rem;letter-spacing:.45em;opacity:.9;font-style:normal;text-indent:.45em}
-/* נצנוץ זהב בכותרות החלקים */
-.sec-head .kicker{position:relative}
+/* ===== נגיעות זהב עדינות (בלי כוכבים) ===== */
+/* הילת זהב רכה סביב הלוגו */
+.hero-logo-img{filter:drop-shadow(0 0 28px rgba(198,161,92,.2)) drop-shadow(0 16px 30px rgba(79,52,47,.14))}
+/* קו זהב דק ואלגנטי מתחת לסלוגן */
+.hero .tag::after{content:"";display:block;width:64px;height:1px;background:var(--gold);opacity:.65;margin:22px auto 0}
 
 /* ===== RESPONSIVE ===== */
 @media(max-width:820px){
