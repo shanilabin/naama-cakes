@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 
 export default function Gallery({ categories, photos }) {
   const [active, setActive] = useState("all");
@@ -37,7 +38,13 @@ export default function Gallery({ categories, photos }) {
           >
             <span className="tag-c">{p.categoryName}</span>
             {p.url ? (
-              <img src={p.url} alt={p.title || p.categoryName} />
+              <Image
+                src={p.url}
+                alt={p.title || p.categoryName}
+                fill
+                sizes="(max-width:820px) 50vw, 33vw"
+                style={{ objectFit: "cover" }}
+              />
             ) : (
               <div className="ph">
                 <span>🎂</span>
@@ -56,7 +63,11 @@ export default function Gallery({ categories, photos }) {
         <div className="lb" onClick={() => setLightbox(null)}>
           <span className="close">✕</span>
           <div className="lb-inner" onClick={(e) => e.stopPropagation()}>
-            {lightbox.url ? <img src={lightbox.url} alt={lightbox.title} /> : <div className="ph-big">🎂</div>}
+            {lightbox.url ? (
+              <img src={lightbox.url} alt={lightbox.title} />
+            ) : (
+              <div className="ph-big">🎂</div>
+            )}
             {lightbox.title && <h3>{lightbox.title}</h3>}
           </div>
         </div>
