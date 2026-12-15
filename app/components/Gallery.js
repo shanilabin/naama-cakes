@@ -1,13 +1,30 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 
 export default function Gallery({ categories, photos }) {
   const [active, setActive] = useState("all");
-  const [lightbox, setLightbox] = useState(null);
+  const [idx, setIdx] = useState(null); // index into filtered, or null
 
   const filtered = photos.filter((p) => active === "all" || p.categorySlug === active);
   const cats = [{ slug: "all", name: "הכל" }, ...categories];
+  const current = idx !== null ? filtered[idx] : null;
+
+  const go = (d) => setIdx((i) => (i === null ? i : (i + d + filtered.length) % filtered.length));
+  const close = () => setIdx(null);
+
+  // ניווט במקלדת: חיצים + Esc
+  useEffect(() => {
+    if (idx === null) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft") go(1);   // קדימה (RTL)
+      else if (e.key === "ArrowRight") go(-1);  // אחורה
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idx, filtered.length]);
 
   return (
     <>
@@ -30,12 +47,8 @@ export default function Gallery({ categories, photos }) {
             אפשר להעלות תמונות דרך הניהול.
           </div>
         )}
-        {filtered.map((p) => (
-          <div
-            key={p.id}
-            className={"card-img " + (p.size || "")}
-            onClick={() => setLightbox(p)}
-          >
+        {filtered.map((p, i) => (
+          <div key={p.id} className={"card-img " + (p.size || "")} onClick={() => setIdx(i)}>
             <span className="tag-c">{p.categoryName}</span>
             {p.url ? (
               <Image
@@ -59,17 +72,31 @@ export default function Gallery({ categories, photos }) {
         ))}
       </div>
 
-      {lightbox && (
-        <div className="lb" onClick={() => setLightbox(null)}>
-          <span className="close">✕</span>
+      {current && (
+        <div className="lb" onClick={close}>
+          <span className="close" onClick={close}>✕</span>
+
+          {filtered.length > 1 && (
+            <>
+              <button className="lb-arrow right" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="הקודם">›</button>
+              <button className="lb-arrow left" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="הבא">‹</button>
+            </>
+          )}
+
           <div className="lb-inner" onClick={(e) => e.stopPropagation()}>
-            {lightbox.url ? (
-              <img src={lightbox.url} alt={lightbox.title} />
+            {current.url ? (
+              <img src={current.url} alt={current.title} />
             ) : (
               <div className="ph-big">🎂</div>
             )}
-            {lightbox.title && <h3>{lightbox.title}</h3>}
+            {current.title && <h3>{current.title}</h3>}
           </div>
+
+          {filtered.length > 1 && (
+            <div className="lb-count" onClick={(e) => e.stopPropagation()}>
+              {idx + 1} / {filtered.length}
+            </div>
+          )}
         </div>
       )}
     </>
